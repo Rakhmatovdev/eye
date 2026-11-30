@@ -36,6 +36,8 @@ interface BackendEntity {
   properties: Record<string, unknown> | null;
   classification: string;
   source_id: string;
+  masked?: boolean;
+  masked_fields?: string[];
   created_at: string;
   updated_at: string;
 }
@@ -146,6 +148,8 @@ export function mapEntity(e: BackendEntity): Entity {
     source: e.source_id || 'unknown',
     properties: flatProps,
     geo,
+    masked: e.masked,
+    masked_fields: e.masked_fields,
     case_ids: [],
   };
 }
@@ -326,8 +330,8 @@ export const entitiesApi = {
     return (unwrap(res.data) || []).map(mapEntity);
   },
 
-  async get(id: string): Promise<Entity> {
-    const res = await apiClient.get<Envelope<BackendEntity>>(`/entities/${id}`);
+  async get(id: string, abacMask = false): Promise<Entity> {
+    const res = await apiClient.get<Envelope<BackendEntity>>(`/entities/${id}`, abacMask ? { params: { abac_mask: 'true' } } : undefined);
     return mapEntity(unwrap(res.data));
   },
 

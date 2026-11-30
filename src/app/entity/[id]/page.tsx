@@ -47,9 +47,13 @@ export default function EntityDossierPage() {
   const [showEdit, setShowEdit] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [abacMaskMode, setAbacMaskMode] = useState(false);
   const [actionError, setActionError] = useState('');
 
-  const entityQ = useQuery({ queryKey: ['entity', id], queryFn: () => entitiesApi.get(id) });
+  const entityQ = useQuery({
+    queryKey: ['entity', id, abacMaskMode],
+    queryFn: () => (abacMaskMode ? entitiesApi.get(id, true) : entitiesApi.get(id)),
+  });
   const sightQ = useQuery({ queryKey: ['sightings', id], queryFn: () => sensorsApi.detections({ entityId: id }) });
   const evQ = useQuery({ queryKey: ['entity-events', id], queryFn: () => timelineApi.list({ entityId: id }) });
   const connQ = useQuery({ queryKey: ['entity-conn', id], queryFn: () => entitiesApi.expand(id) });
@@ -114,6 +118,28 @@ export default function EntityDossierPage() {
     },
   });
 
+  if (entityQ.isError && !abacMaskMode && axios.isAxiosError(entityQ.error) && entityQ.error.response?.status === 404) {
+    return (
+      <WorkspaceLayout>
+        <div className="h-full flex flex-col items-center justify-center text-[var(--chrome-text-400)] gap-3 font-mono p-6 text-center">
+          <ShieldAlert size={32} className="text-amber-400" />
+          <p className="text-sm">
+            {t('entity_not_found_prefix')} <span className="text-[var(--chrome-text-200)]">{id}</span> {t('entity_not_found_suffix')}
+          </p>
+          <button
+            type="button"
+            onClick={() => setAbacMaskMode(true)}
+            className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition"
+          >
+            ABAC Dinamik Niqoblangan Ko‘rinishda Ochish (DDM)
+          </button>
+          <Link href="/search" className="text-[var(--accent-cyan-soft)] text-xs hover:underline flex items-center gap-1">
+            <ArrowLeft size={12} /> {t('entity_back_to_search')}
+          </Link>
+        </div>
+      </WorkspaceLayout>
+    );
+  }
   if (entityQ.isPending || entityQ.isError) {
     return <WorkspaceLayout><DataBoundary queries={[entityQ]} /></WorkspaceLayout>;
   }
@@ -186,14 +212,16 @@ export default function EntityDossierPage() {
                 <FileText size={11} /> {t('report_btn')}
               </button>
               <button
+                disabled={!!entity.masked}
                 onClick={() => { setActionError(''); setShowEdit(true); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-[color-mix(in_srgb,var(--chrome-bg-800)_60%,transparent)] hover:bg-[color-mix(in_srgb,var(--chrome-bg-700)_60%,transparent)] border border-[color-mix(in_srgb,var(--chrome-border-700)_60%,transparent)] text-[var(--chrome-text-300)] rounded-xl text-xxs font-bold font-mono transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[color-mix(in_srgb,var(--chrome-bg-800)_60%,transparent)] hover:bg-[color-mix(in_srgb,var(--chrome-bg-700)_60%,transparent)] border border-[color-mix(in_srgb,var(--chrome-border-700)_60%,transparent)] text-[var(--chrome-text-300)] rounded-xl text-xxs font-bold font-mono transition-all disabled:opacity-40"
               >
                 <Pencil size={11} /> {t('common_edit')}
               </button>
               <button
+                disabled={!!entity.masked}
                 onClick={() => { setActionError(''); setShowDeleteConfirm(true); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-[var(--accent-red-soft)] rounded-xl text-xxs font-bold font-mono transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-[var(--accent-red-soft)] rounded-xl text-xxs font-bold font-mono transition-all disabled:opacity-40"
               >
                 <Trash2 size={11} /> {t('common_delete')}
               </button>
@@ -208,6 +236,15 @@ export default function EntityDossierPage() {
             )}
           </div>
         </div>
+
+        {entity.masked && (
+          <div className="bg-amber-500/10 border border-amber-500/30 text-amber-300 px-4 py-3 rounded-xl text-xs font-mono flex items-center gap-2">
+            <ShieldAlert size={16} className="shrink-0 text-amber-400" />
+            <span>
+              ABAC Dinamik Ma&apos;lumotlarni Niqoblash (DDM) faol: ruxsat darajangiz qisman bo&apos;lgani sababli maxfiy rekvizitlar niqoblandi va tahrirlash cheklandi.
+            </span>
+          </div>
+        )}
 
         {actionError && (
           <div className="bg-red-500/10 border border-red-500/20 text-[var(--accent-red-soft)] px-4 py-2.5 rounded-xl text-xs font-semibold font-mono">

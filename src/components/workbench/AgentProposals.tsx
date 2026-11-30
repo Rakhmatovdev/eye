@@ -45,10 +45,27 @@ export default function AgentProposals({
       workspaceApi.reviewProposal(id, decision),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['case-ai-proposals', caseId] });
+      qc.invalidateQueries({ queryKey: ['watchlist'] });
+      qc.invalidateQueries({ queryKey: ['tasks', caseId] });
+      qc.invalidateQueries({ queryKey: ['case-tasks', caseId] });
       setError('');
     },
     onError: (e) => setError(apiErrorMessage(e, t('wb_error'))),
   });
+
+  const getExecutedBadge = (executed?: string) => {
+    if (!executed) return null;
+    const labels: Record<string, string> = {
+      watchlist_added: 'Watchlistga qo‘shildi',
+      watchlist_already_active: 'Watchlistda faol',
+      work_item_created: 'Tergov vazifasi yaratildi',
+    };
+    return (
+      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+        ⚡ {labels[executed] || executed}
+      </span>
+    );
+  };
 
   const getAgentIcon = (agent: string) => {
     switch (agent) {
@@ -183,7 +200,8 @@ export default function AgentProposals({
                         ({p.action_type})
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {getExecutedBadge(p.executed_action)}
                       <span className="text-xs text-cyan-400 font-semibold">
                         Ishonchlilik: {Math.round(p.confidence * 100)}%
                       </span>

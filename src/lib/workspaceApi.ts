@@ -162,10 +162,173 @@ export interface AgentProposal {
   confidence: number;
   evidence_citations: string[];
   status: 'pending' | 'approved' | 'rejected';
+  executed_action?: string;
+  executed_ref_id?: string;
   decision_notes?: string;
   reviewed_by?: string;
   reviewed_at?: string;
   created_at: string;
+}
+
+export interface WarRoomPin {
+  id: string;
+  type: 'ENTITY' | 'PHOTO_EVIDENCE' | 'STICKY_NOTE' | 'DOCUMENT_SNIPPET';
+  title: string;
+  content?: string;
+  media_url?: string;
+  entity_id?: string;
+  pos_x: number;
+  pos_y: number;
+  width?: number;
+  height?: number;
+  color?: string;
+  author_id?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface WarRoomString {
+  id: string;
+  from_pin_id: string;
+  to_pin_id: string;
+  label?: string;
+  confidence: number;
+  color?: string;
+  is_hypothesis?: boolean;
+}
+
+export interface WarRoomBoard {
+  case_id: string;
+  title: string;
+  pins: WarRoomPin[];
+  strings: WarRoomString[];
+  version: number;
+  last_updated?: string;
+}
+
+export interface WarRoomPresenceUser {
+  user_id: string;
+  user_name: string;
+  cursor_x: number;
+  cursor_y: number;
+  active_pin?: string;
+  last_ping?: string;
+}
+
+export interface CryptoWalletRecord {
+  address: string;
+  network: string;
+  label: string;
+  cluster_tag: string;
+  risk_score: number;
+  risk_factors?: string[];
+  total_received: number;
+  total_sent: number;
+  balance: number;
+  tx_count: number;
+}
+
+export interface CryptoTxRecord {
+  tx_hash: string;
+  network: string;
+  from_address: string;
+  to_address: string;
+  amount: number;
+  asset: string;
+  usd_value: number;
+  timestamp: string;
+  is_peeling: boolean;
+  hop_level?: number;
+}
+
+export interface HopTraceResult {
+  origin_address: string;
+  network: string;
+  max_hops: number;
+  wallets_found: CryptoWalletRecord[];
+  transactions: CryptoTxRecord[];
+  peeling_chains: { step_count: number; total_amount_usd: number; path_wallets: string[]; exit_cluster?: string }[];
+  total_volume_usd: number;
+  overall_risk: number;
+}
+
+export interface TelecomContact {
+  partner_msisdn: string;
+  call_count: number;
+  total_duration_sec: number;
+  last_contact: string;
+}
+
+export interface TelecomCDR {
+  record_id: string;
+  caller_msisdn: string;
+  callee_msisdn: string;
+  call_type: string;
+  timestamp: string;
+  duration_sec: number;
+  imei: string;
+  imsi: string;
+  cell_id: string;
+  azimuth: number;
+  latitude: number;
+  longitude: number;
+  operator: string;
+}
+
+export interface SIMSwapAnomaly {
+  identifier: string;
+  anomaly_type: string;
+  associated_ids: string[];
+  first_seen: string;
+  last_seen: string;
+  severity: string;
+}
+
+export interface DigitalFootprint {
+  query: string;
+  query_type: string;
+  carrier_info?: { country: string; carrier: string; format_e164: string; region: string };
+  telegram_profile?: { user_id?: number; username: string; first_name: string; last_name?: string; phone?: string; known_groups: string[]; is_bot?: boolean; is_scam?: boolean };
+  leaked_databases: { breach_name: string; breach_date: string; compromised_fields: string[]; sample_mask: string }[];
+  social_media_hits: { platform: string; url: string; confirmed: boolean }[];
+  associated_emails: string[];
+  associated_numbers: string[];
+  risk_score: number;
+  generated_at: string;
+}
+
+export interface FastCheckResult {
+  threat_code: 'GREEN_CLEAR' | 'AMBER_WATCHLIST' | 'RED_WANTED';
+  status_message: string;
+  target_id?: string;
+  target_name?: string;
+  reason_for_alert?: string;
+  recommended_action: string;
+  associated_case?: string;
+  checked_at: string;
+}
+
+export interface OfflineSyncBundle {
+  version_id: string;
+  generated_at: string;
+  signature_sha256: string;
+  wanted_plates: string[];
+  wanted_pinfls: string[];
+  record_count: number;
+}
+
+export interface FlightTelemetry {
+  icao24: string;
+  callsign: string;
+  origin_country: string;
+  latitude: number;
+  longitude: number;
+  altitude_baro: number;
+  velocity_mps: number;
+  heading: number;
+  squawk?: string;
+  on_ground: boolean;
+  timestamp: string;
 }
 
 export interface AgentRunResult {
@@ -252,37 +415,37 @@ export const workspaceApi = {
 
   // 7 New Advanced Intelligence & Forensics Modules
   traceCrypto: (address: string, network = 'ETH', maxHops = 3) =>
-    get<any>(`/forensics/crypto/trace?address=${encodeURIComponent(address)}&network=${encodeURIComponent(network)}&max_hops=${maxHops}`),
+    get<HopTraceResult>(`/forensics/crypto/trace?address=${encodeURIComponent(address)}&network=${encodeURIComponent(network)}&max_hops=${maxHops}`),
   scanVoiceKeywords: (text: string) =>
-    post<{ hits: any[]; count: number }>(`/forensics/voice/keyword-scan`, { text }),
+    post<{ hits: { category: string; keyword: string; position?: number }[]; count: number }>(`/forensics/voice/keyword-scan`, { text }),
   matchVoiceprint: (sample1: number[], sample2: number[]) =>
     post<{ similarity: number; is_match: boolean }>(`/forensics/voice/match-voiceprint`, { sample1, sample2 }),
   geoFenceDump: (q: { latitude: number; longitude: number; radius_meters: number; from_time?: string; to_time?: string; operator?: string }) =>
-    post<{ data: any[]; count: number }>(`/telecom/bts/geofence-dump`, q),
+    post<{ records: TelecomCDR[]; count: number }>(`/telecom/bts/geofence-dump`, q),
   simSwaps: (msisdn?: string, imei?: string) =>
-    get<{ anomalies: any[] }>(`/telecom/anomalies/sim-swaps?msisdn=${encodeURIComponent(msisdn || '')}&imei=${encodeURIComponent(imei || '')}`),
+    get<{ anomalies: SIMSwapAnomaly[] }>(`/telecom/anomalies/sim-swaps?msisdn=${encodeURIComponent(msisdn || '')}&imei=${encodeURIComponent(imei || '')}`),
   topContacts: (msisdn: string, limit = 10) =>
-    get<{ contacts: any[] }>(`/telecom/contacts/top?msisdn=${encodeURIComponent(msisdn)}&limit=${limit}`),
+    get<{ contacts: TelecomContact[] }>(`/telecom/contacts/top?msisdn=${encodeURIComponent(msisdn)}&limit=${limit}`),
   getWarRoomBoard: (caseId: string) =>
-    get<any>(`/cases/${encodeURIComponent(caseId)}/warroom/board`),
-  saveWarRoomBoard: (caseId: string, board: any) =>
-    client.put(`/api/v1/cases/${encodeURIComponent(caseId)}/warroom/board`, board).then(r => r.data),
+    get<WarRoomBoard>(`/cases/${encodeURIComponent(caseId)}/warroom/board`),
+  saveWarRoomBoard: async (caseId: string, board: WarRoomBoard): Promise<WarRoomBoard> =>
+    unwrap((await client.put<Envelope<WarRoomBoard>>(`/cases/${encodeURIComponent(caseId)}/warroom/board`, board)).data),
   getWarRoomPresence: (caseId: string) =>
-    get<{ active_users: any[] }>(`/cases/${encodeURIComponent(caseId)}/warroom/presence`),
-  updateWarRoomPresence: (caseId: string, p: any) =>
-    post<any>(`/cases/${encodeURIComponent(caseId)}/warroom/presence`, p),
+    get<{ active_users: WarRoomPresenceUser[] }>(`/cases/${encodeURIComponent(caseId)}/warroom/presence`),
+  updateWarRoomPresence: (caseId: string, p: Partial<WarRoomPresenceUser>) =>
+    post<{ status: string }>(`/cases/${encodeURIComponent(caseId)}/warroom/presence`, p),
   liveFlights: (minLat = 37.0, maxLat = 46.0, minLon = 56.0, maxLon = 74.0) =>
-    get<{ data: any[]; count: number }>(`/telemetry/flights/live?min_lat=${minLat}&max_lat=${maxLat}&min_lon=${minLon}&max_lon=${maxLon}`),
+    get<{ flights: FlightTelemetry[]; count: number }>(`/telemetry/flights/live?min_lat=${minLat}&max_lat=${maxLat}&min_lon=${minLon}&max_lon=${maxLon}`),
   osintProfile: (query: string) =>
-    post<any>(`/osint/profile`, { query }),
+    post<DigitalFootprint>(`/osint/profile`, { query }),
   fieldFastCheck: (req: { officer_id: string; terminal_id: string; latitude: number; longitude: number; pinfl?: string; passport_num?: string; vehicle_plate?: string }) =>
-    post<any>(`/field/fast-check`, req),
+    post<FastCheckResult>(`/field/fast-check`, req),
   fieldSyncBundle: () =>
-    get<{ bundle: any }>(`/field/sync-bundle`),
+    get<{ bundle: OfflineSyncBundle }>(`/field/sync-bundle`),
   seedCryptoDemo: () =>
-    post<any>(`/forensics/crypto/seed-demo`, {}),
+    post<{ status: string }>(`/forensics/crypto/seed-demo`, {}),
   seedTelecomDemo: () =>
-    post<any>(`/telecom/seed-demo`, {}),
+    post<{ status: string }>(`/telecom/seed-demo`, {}),
   seedFlightsDemo: () =>
-    post<any>(`/telemetry/flights/seed-demo`, {}),
+    post<{ status: string }>(`/telemetry/flights/seed-demo`, {}),
 };
