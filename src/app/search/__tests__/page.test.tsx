@@ -65,7 +65,7 @@ it('paginates on the server, resets the page for a filter, and exports that filt
 it.each(['', '?case=stale', '?case=case-1'])('attaches a search result after confirmation (%s)', async query => {
   window.history.replaceState(null, '', '/search' + query);
   jest.mocked(entitiesApi.search).mockResolvedValue({
-    entities: [{ id: 'ent-1', name: 'Target Alpha', type: 'person', riskScore: 50, classification: 'internal', properties: {}, created_at: '2026-10-01', source: 'OSINT' }],
+    entities: [{ id: 'ent-1', name: 'Target Alpha', type: 'person', risk_score: 50, classification: 'internal', properties: {}, created_at: '2026-10-01', updated_at: '2026-10-01', tags: [], case_ids: [], source: 'OSINT' }],
     total: 1,
   });
   jest.mocked(casesApi.list).mockResolvedValue([
