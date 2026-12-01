@@ -48,7 +48,7 @@ export default function TimelinePage() {
   });
 
   const { data } = sourceQ;
-  const source: TimelineEvent[] = data ?? [];
+  const source = useMemo<TimelineEvent[]>(() => data ?? [], [data]);
 
   // Newest first for display.
   const events = useMemo(() => {

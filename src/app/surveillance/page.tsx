@@ -53,7 +53,7 @@ export default function SurveillancePage() {
 
   const { items: liveItems, status: liveStatus } = useLiveFeed(20);
 
-  const sensors: Sensor[] = sensorsQ.data ?? [];
+  const sensors = useMemo<Sensor[]>(() => sensorsQ.data ?? [], [sensorsQ.data]);
   const baseDetections: Detection[] = detsQ.data ?? [];
   const detections: Detection[] = [...liveItems, ...baseDetections].slice(0, 60);
   const stats = statsQ.data;

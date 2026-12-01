@@ -84,8 +84,9 @@ export interface GraphAnalyticsResult {
   total_nodes: number;
   total_edges: number;
   density: number;
+  modularity?: number;
   top_influencers: { entity_id: string; label: string; type: string; degree: number; in_degree: number; out_degree: number; page_rank: number; betweenness: number }[];
-  communities: { id: number; node_count: number; node_ids: string[] }[];
+  communities: { id: number; node_count: number; node_ids: string[]; modularity_contribution?: number }[];
   predicted_links?: PredictedLink[];
   calculated_at: string;
 }
@@ -392,8 +393,12 @@ export const workspaceApi = {
 
   // Enterprise Intelligence Extensions
   graphAnalytics: (id: string) => get<GraphAnalyticsResult>(`${base(id)}/graph/analytics`),
-  kShortestPaths: (id: string, fromId: string, toId: string, k = 3) =>
-    get<KShortestPath[]>(`${base(id)}/graph/k-paths?from=${encodeURIComponent(fromId)}&to=${encodeURIComponent(toId)}&k=${k}`),
+  kShortestPaths: (id: string, fromId: string, toId: string, k = 3, edgeTypes?: string) =>
+    get<KShortestPath[]>(
+      `${base(id)}/graph/k-paths?from=${encodeURIComponent(fromId)}&to=${encodeURIComponent(toId)}&k=${k}${
+        edgeTypes?.trim() ? `&edge_types=${encodeURIComponent(edgeTypes.trim())}` : ''
+      }`
+    ),
   coTravel: (id: string, params?: { max_distance_meters?: number; max_time_minutes?: number }) =>
     get<CoTravelResult>(`${base(id)}/co-travel${params ? `?max_distance_meters=${params.max_distance_meters || 100}&max_time_minutes=${params.max_time_minutes || 15}` : ''}`),
   patternOfLife: (id: string) => get<PatternOfLifeResult>(`${base(id)}/pattern-of-life`),

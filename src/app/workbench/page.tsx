@@ -29,7 +29,6 @@ import {
 } from 'lucide-react';
 import WorkspaceLayout from '../../components/layout/WorkspaceLayout';
 import CasePresence from '../../components/workbench/CasePresence';
-import { EntityComparison, ChangeTracking, TeamWorkload } from '../../components/workbench/ComparisonTools';
 import { QueryState } from '../../components/workbench/Shared';
 import { casesApi } from '../../lib/api';
 import { workspaceApi } from '../../lib/workspaceApi';
@@ -59,6 +58,9 @@ const AgentProposals = dynamic(() => import('../../components/workbench/AgentPro
 const CoTravelAnalysis = dynamic(() => import('../../components/workbench/CoTravelAnalysis'), { loading: LoadingTab });
 const SpecialOpsCenter = dynamic(() => import('../../components/workbench/SpecialOpsCenter'), { loading: LoadingTab });
 const CrossCaseLinks = dynamic(() => import('../../components/workbench/CrossCaseLinks'), { loading: LoadingTab });
+const EntityComparison = dynamic(() => import('../../components/workbench/ComparisonTools').then((m) => m.EntityComparison), { loading: LoadingTab });
+const ChangeTracking = dynamic(() => import('../../components/workbench/ComparisonTools').then((m) => m.ChangeTracking), { loading: LoadingTab });
+const TeamWorkload = dynamic(() => import('../../components/workbench/ComparisonTools').then((m) => m.TeamWorkload), { loading: LoadingTab });
 
 type TabGroupID = 'ops' | 'intel' | 'research' | 'tz' | 'evidence';
 

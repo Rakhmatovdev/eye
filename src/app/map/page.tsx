@@ -128,9 +128,9 @@ export default function MapPage() {
   });
   const { items: liveItems, status: liveStatus } = useLiveFeed(100);
 
-  const source: Entity[] = sourceQ.data ?? [];
-  const sensorSrc = sensorsQ.data ?? [];
-  const detectionSrc = detectionsQ.data ?? [];
+  const source = useMemo<Entity[]>(() => sourceQ.data ?? [], [sourceQ.data]);
+  const sensorSrc = useMemo(() => sensorsQ.data ?? [], [sensorsQ.data]);
+  const detectionSrc = useMemo(() => detectionsQ.data ?? [], [detectionsQ.data]);
   const allPoints = useMemo(() => toPoints(source), [source]);
 
   const tracks: ReplayTrack[] = useMemo(() => {
@@ -184,7 +184,7 @@ export default function MapPage() {
     })),
     [sensorSrc]
   );
-  const sensors = showSensors ? allSensors : [];
+  const sensors = useMemo(() => (showSensors ? allSensors : []), [showSensors, allSensors]);
 
   const livePoints: LiveMapPoint[] = useMemo(() => showLive
     ? liveItems

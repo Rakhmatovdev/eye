@@ -63,7 +63,7 @@ export default function CommandPage() {
   const sensorsQ = useQuery({ queryKey: ['sensors'], queryFn: () => sensorsApi.list() });
 
   const units: Unit[] = unitsQ.data ?? [];
-  const allThreats: Threat[] = threatsQ.data ?? [];
+  const allThreats = useMemo<Threat[]>(() => threatsQ.data ?? [], [threatsQ.data]);
   const missions: Mission[] = missionsQ.data ?? [];
   const sensors: Sensor[] = sensorsQ.data ?? [];
   const stats = statsQ.data;

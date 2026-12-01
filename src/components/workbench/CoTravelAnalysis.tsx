@@ -23,7 +23,8 @@ export default function CoTravelAnalysis({
   const [pathFrom, setPathFrom] = useState('');
   const [pathTo, setPathTo] = useState('');
   const [pathK, setPathK] = useState(3);
-  const [pathQuery, setPathQuery] = useState<{ from: string; to: string; k: number } | null>(null);
+  const [pathEdgeTypes, setPathEdgeTypes] = useState('');
+  const [pathQuery, setPathQuery] = useState<{ from: string; to: string; k: number; edgeTypes: string } | null>(null);
 
   const query = useQuery({
     queryKey: ['case-co-travel', caseId, maxDist, maxTime],
@@ -43,8 +44,8 @@ export default function CoTravelAnalysis({
   });
 
   const kPathsQuery = useQuery({
-    queryKey: ['case-k-paths', caseId, pathQuery?.from, pathQuery?.to, pathQuery?.k],
-    queryFn: () => workspaceApi.kShortestPaths(caseId, pathQuery!.from, pathQuery!.to, pathQuery!.k),
+    queryKey: ['case-k-paths', caseId, pathQuery?.from, pathQuery?.to, pathQuery?.k, pathQuery?.edgeTypes],
+    queryFn: () => workspaceApi.kShortestPaths(caseId, pathQuery!.from, pathQuery!.to, pathQuery!.k, pathQuery!.edgeTypes),
     enabled: mode === 'link_intelligence' && !!pathQuery?.from && !!pathQuery?.to,
   });
 
@@ -54,7 +55,7 @@ export default function CoTravelAnalysis({
   const handleFindPaths = (e: React.FormEvent) => {
     e.preventDefault();
     if (pathFrom.trim() && pathTo.trim()) {
-      setPathQuery({ from: pathFrom.trim(), to: pathTo.trim(), k: pathK });
+      setPathQuery({ from: pathFrom.trim(), to: pathTo.trim(), k: pathK, edgeTypes: pathEdgeTypes.trim() });
     }
   };
 
@@ -323,10 +324,11 @@ export default function CoTravelAnalysis({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <h3 className="font-bold text-sm text-gray-200 flex items-center gap-2">
                   <Sparkles size={16} className="text-purple-400" />
-                  Yashirin Aloqalarni Bashorat Qilish (Adamic-Adar &amp; Jaccard)
+                  Yashirin Aloqalar (Adamic-Adar) &amp; Louvain Klasterlari
                 </h3>
                 <span className="text-xs text-gray-400 font-mono">
-                  {graphQuery.data.total_nodes} tugun • {graphQuery.data.total_edges} aloqa
+                  {graphQuery.data.total_nodes} tugun • {graphQuery.data.total_edges} aloqa • {graphQuery.data.communities?.length ?? 0} jamoa
+                  {typeof graphQuery.data.modularity === 'number' && ` • Q=${graphQuery.data.modularity.toFixed(2)}`}
                 </span>
               </div>
 
@@ -359,7 +361,7 @@ export default function CoTravelAnalysis({
                         onClick={() => {
                           setPathFrom(pl.source_id);
                           setPathTo(pl.target_id);
-                          setPathQuery({ from: pl.source_id, to: pl.target_id, k: pathK });
+                          setPathQuery({ from: pl.source_id, to: pl.target_id, k: pathK, edgeTypes: pathEdgeTypes.trim() });
                         }}
                         className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1"
                       >
@@ -379,22 +381,32 @@ export default function CoTravelAnalysis({
               K-Shortest Path (Muqobil Bog&apos;lanish Yo&apos;llari)
             </h3>
 
-            <form onSubmit={handleFindPaths} className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <form onSubmit={handleFindPaths} className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
               <input
                 value={pathFrom}
                 onChange={(e) => setPathFrom(e.target.value)}
+                aria-label="Boshlang'ich Entity ID"
                 placeholder="Boshlang'ich Entity ID"
                 className="wb-input bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white font-mono"
               />
               <input
                 value={pathTo}
                 onChange={(e) => setPathTo(e.target.value)}
+                aria-label="Maqsad Entity ID"
                 placeholder="Maqsad Entity ID"
+                className="wb-input bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white font-mono"
+              />
+              <input
+                value={pathEdgeTypes}
+                onChange={(e) => setPathEdgeTypes(e.target.value)}
+                aria-label="Aloqa turlari filtri"
+                placeholder="Aloqa turlari (masalan: paid,owns)"
                 className="wb-input bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white font-mono"
               />
               <select
                 value={pathK}
                 onChange={(e) => setPathK(Number(e.target.value))}
+                aria-label="Yo'llar soni"
                 className="wb-input bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-white"
               >
                 <option value={2}>Top 2 yo&apos;l</option>
