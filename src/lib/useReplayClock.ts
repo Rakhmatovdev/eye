@@ -7,7 +7,7 @@ export function useReplayClock(minTime: number, maxTime: number, durationMs = 40
   const [currentTime, setCurrentTime] = useState(minTime);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
   const lastFrameRef = useRef<number | undefined>(undefined);
 
   // Reset the playhead whenever the underlying data range changes (e.g. a

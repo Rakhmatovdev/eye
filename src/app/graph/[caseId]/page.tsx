@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import dynamic from 'next/dynamic';
+import {useParams} from 'next/navigation';
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query';
 import Link from 'next/link';
 import {Save,Trash2,X,Boxes,Lightbulb,Activity} from 'lucide-react';
@@ -18,8 +19,9 @@ import {useT} from '../../../lib/i18n';
 import {useGraphCopy} from '../../../components/graph/GraphCopy';
 import {defaultGraphSettings,type GraphSettings} from '../../../components/graph/graphModel';
 const CytoscapeGraph=dynamic(()=>import('../../../components/graph/CytoscapeGraph'),{ssr:false});
-export default function GraphAnalysisPage({params}:{params:{caseId:string}}){
- const {caseId}=params,t=useT(),copy=useGraphCopy(),user=useAuthStore(s=>s.user),qc=useQueryClient();
+export default function GraphAnalysisPage(){
+ const params=useParams();
+ const caseId=String(params?.caseId??''),t=useT(),copy=useGraphCopy(),user=useAuthStore(s=>s.user),qc=useQueryClient();
  const [panel,setPanel]=useState<'entities'|'suggestions'|'analytics'|null>(null),[showSave,setShowSave]=useState(false),[confirmDelete,setConfirmDelete]=useState(false),[name,setName]=useState(''),[notes,setNotes]=useState(''),[positions,setPositions]=useState<Record<string,{x:number;y:number}>>({}),[settings,setSettings]=useState<GraphSettings>(defaultGraphSettings),[active,setActive]=useState(''),[types,setTypes]=useState<string[]>([]),[from,setFrom]=useState(''),[to,setTo]=useState(''),[entityFilter,setEntityFilter]=useState('');
  const context=useQuery({queryKey:['case-workspace',caseId,user?.id],queryFn:()=>workspaceApi.context(caseId),retry:false});
  const views=useQuery({queryKey:['graph-views',caseId,user?.id],queryFn:()=>workspaceApi.graphViews(caseId),retry:false});
