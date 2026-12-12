@@ -149,7 +149,17 @@ function SessionsCard() {
       )}
 
       {sessionsQ.isError ? (
-        <p className="text-xs text-[var(--accent-red-soft)] font-mono">{t('settings_sessions_load_error')}</p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--accent-red-soft)] font-mono">
+          <span>{t('settings_sessions_load_error')}</span>
+          <button
+            type="button"
+            disabled={sessionsQ.isFetching}
+            onClick={() => void sessionsQ.refetch()}
+            className="underline disabled:opacity-40"
+          >
+            {t('common_retry')}
+          </button>
+        </div>
       ) : (
         <div className="space-y-2" data-testid="sessions-list">
           {sessions.map((s) => (

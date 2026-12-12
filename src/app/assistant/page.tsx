@@ -125,6 +125,19 @@ export default function AssistantPage() {
 
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-4">
+          {historyQ.isError && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-[var(--accent-red-soft)] font-mono">
+              <span>{t('common_load_error')}</span>
+              <button
+                type="button"
+                disabled={historyQ.isFetching}
+                onClick={() => void historyQ.refetch()}
+                className="underline disabled:opacity-40"
+              >
+                {t('common_retry')}
+              </button>
+            </div>
+          )}
           {messages.length === 0 && (
             <div className="h-full flex flex-col items-center justify-center text-center gap-5">
               <div className="w-14 h-14 rounded-2xl bg-cyan-600/15 border border-cyan-500/30 flex items-center justify-center text-[var(--accent-cyan-soft)]">
