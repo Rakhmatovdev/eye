@@ -4,18 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 // wall-clock time (at speed=1x), via requestAnimationFrame so it stays smooth
 // regardless of how far apart the real event timestamps are (hours or days).
 export function useReplayClock(minTime: number, maxTime: number, durationMs = 40_000) {
-  const [currentTime, setCurrentTime] = useState(minTime);
-  const [playing, setPlaying] = useState(false);
+  const rangeKey = `${minTime}:${maxTime}`;
+  const [clock, setClock] = useState({ rangeKey, currentTime: minTime, playing: false });
+  const currentTime = clock.rangeKey === rangeKey ? clock.currentTime : minTime;
+  const playing = clock.rangeKey === rangeKey && clock.playing;
   const [speed, setSpeed] = useState(1);
   const rafRef = useRef<number | undefined>(undefined);
   const lastFrameRef = useRef<number | undefined>(undefined);
-
-  // Reset the playhead whenever the underlying data range changes (e.g. a
-  // refetch shifts min/max), so it doesn't get stuck outside the new bounds.
-  useEffect(() => {
-    setCurrentTime(minTime);
-    setPlaying(false);
-  }, [minTime, maxTime]);
 
   useEffect(() => {
     if (!playing) {
@@ -28,13 +23,13 @@ export function useReplayClock(minTime: number, maxTime: number, durationMs = 40
       if (lastFrameRef.current == null) lastFrameRef.current = ts;
       const dt = ts - lastFrameRef.current;
       lastFrameRef.current = ts;
-      setCurrentTime((t) => {
-        const next = t + (dt / durationMs) * range * speed;
+      setClock((prev) => {
+        const cur = prev.rangeKey === rangeKey ? prev.currentTime : minTime;
+        const next = cur + (dt / durationMs) * range * speed;
         if (next >= maxTime) {
-          setPlaying(false);
-          return maxTime;
+          return { rangeKey, currentTime: maxTime, playing: false };
         }
-        return next;
+        return { rangeKey, currentTime: next, playing: true };
       });
       rafRef.current = requestAnimationFrame(step);
     };
@@ -43,23 +38,27 @@ export function useReplayClock(minTime: number, maxTime: number, durationMs = 40
     return () => {
       if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current);
     };
-  }, [playing, minTime, maxTime, speed, durationMs]);
+  }, [playing, minTime, maxTime, rangeKey, speed, durationMs]);
 
   const toggle = () => {
-    setPlaying((p) => {
-      if (!p && currentTime >= maxTime) setCurrentTime(minTime);
-      return !p;
+    setClock((prev) => {
+      const cur = prev.rangeKey === rangeKey ? prev.currentTime : minTime;
+      const wasPlaying = prev.rangeKey === rangeKey && prev.playing;
+      const nextTime = !wasPlaying && cur >= maxTime ? minTime : cur;
+      return { rangeKey, currentTime: nextTime, playing: !wasPlaying };
     });
   };
 
   const seek = (t: number) => {
-    setPlaying(false);
-    setCurrentTime(Math.min(maxTime, Math.max(minTime, t)));
+    setClock({
+      rangeKey,
+      currentTime: Math.min(maxTime, Math.max(minTime, t)),
+      playing: false,
+    });
   };
 
   const reset = () => {
-    setPlaying(false);
-    setCurrentTime(minTime);
+    setClock({ rangeKey, currentTime: minTime, playing: false });
   };
 
   return { currentTime, playing, speed, setSpeed, toggle, seek, reset };

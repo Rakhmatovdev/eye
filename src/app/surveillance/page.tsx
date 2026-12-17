@@ -197,7 +197,7 @@ export default function SurveillancePage() {
             {activeTab === 'cameras' && (
               <>
                 {/* Live stream / HUD player */}
-                {active && <LiveFeed sensor={active} />}
+                {active && <LiveFeed key={active.id} sensor={active} />}
 
                 {/* Filters */}
                 <div className="flex flex-wrap gap-3 items-center bg-[color-mix(in_srgb,var(--bg-card)_40%,transparent)] p-3 border border-[color-mix(in_srgb,var(--chrome-border-800)_60%,transparent)] rounded-2xl">
@@ -483,7 +483,8 @@ export default function SurveillancePage() {
 function LiveFeed({ sensor }: { sensor: Sensor }) {
   const t = useT();
   const Icon = SENSOR_ICON[sensor.type] || Video;
-  const snapshotSrc = `/api/v1/sensors/${sensor.id}/snapshot?t=${Date.now()}`;
+  const [cacheBust] = useState(() => Date.now());
+  const snapshotSrc = `/api/v1/sensors/${sensor.id}/snapshot?t=${cacheBust}`;
 
   return (
     <div className="relative bg-black border border-[color-mix(in_srgb,var(--chrome-border-800)_70%,transparent)] rounded-2xl overflow-hidden aspect-video">

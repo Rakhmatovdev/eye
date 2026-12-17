@@ -81,7 +81,9 @@ export default function YandexGeoMap({
   const mapsRef = useRef<any>(null);
   const clickRef = useRef(onMapClick);
   const fittedRef = useRef(false);
-  const [ready, setReady] = useState(false);
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const mapKey = `${apiKey}:${language}`;
+  const ready = readyKey === mapKey;
 
   useEffect(() => {
     clickRef.current = onMapClick;
@@ -90,7 +92,6 @@ export default function YandexGeoMap({
   useEffect(() => {
     let cancelled = false;
     let map: any = null;
-    setReady(false);
 
     loadYandexMaps(apiKey, language)
       .then((ymaps) => {
@@ -124,7 +125,7 @@ export default function YandexGeoMap({
           clickRef.current?.({ lat: coordinates[0], lng: coordinates[1] });
         });
         mapRef.current = map;
-        setReady(true);
+        setReadyKey(mapKey);
       })
       .catch((error: unknown) => {
         if (!cancelled) onError?.(error instanceof Error ? error.message : 'Yandex Maps error');

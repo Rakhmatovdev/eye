@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import WorkspaceLayout from '../../components/layout/WorkspaceLayout';
@@ -57,32 +57,27 @@ function SourceBadge({ source }: { source: string }) {
 
 export default function AssistantPage() {
   const t = useT();
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const [sessionMessages, setSessionMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
-  const [historyLoaded, setHistoryLoaded] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Pre-populate the chat from past exchanges (oldest-first) on mount. If the
-  // endpoint 404s / errors, `data` stays undefined and the chat just starts
-  // empty like before — no visible error state.
   const historyQ = useQuery({
     queryKey: ['ai', 'history'],
     queryFn: () => aiApi.history(50),
     retry: false,
   });
 
-  useEffect(() => {
-    if (historyLoaded) return;
-    if (!historyQ.isSuccess) return;
-    setHistoryLoaded(true);
-    if (!historyQ.data || historyQ.data.length === 0) return;
+  const historyMessages = useMemo<Msg[]>(() => {
+    if (!historyQ.data?.length) return [];
     const loaded: Msg[] = [];
     for (const h of historyQ.data) {
       loaded.push({ role: 'user', content: h.message });
       loaded.push({ role: 'assistant', content: h.reply, source: h.source, citations: h.citations, grounding: h.grounding });
     }
-    setMessages(loaded);
-  }, [historyQ.isSuccess, historyQ.data, historyLoaded]);
+    return loaded;
+  }, [historyQ.data]);
+
+  const messages = useMemo(() => [...historyMessages, ...sessionMessages], [historyMessages, sessionMessages]);
 
   const chatM = useMutation({
     mutationFn: (text: string) =>
@@ -91,10 +86,10 @@ export default function AssistantPage() {
         messages.map((m) => ({ role: m.role, content: m.content })),
       ),
     onSuccess: (res) => {
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.reply, source: res.source, citations: res.citations, grounding: res.grounding }]);
+      setSessionMessages((prev) => [...prev, { role: 'assistant', content: res.reply, source: res.source, citations: res.citations, grounding: res.grounding }]);
     },
     onError: () => {
-      setMessages((prev) => [...prev, { role: 'assistant', content: t('assistant_unavailable_error'), source: 'simulated' }]);
+      setSessionMessages((prev) => [...prev, { role: 'assistant', content: t('assistant_unavailable_error'), source: 'simulated' }]);
     },
   });
 
@@ -103,11 +98,11 @@ export default function AssistantPage() {
   }, [messages, chatM.isPending]);
 
   const send = (text: string) => {
-    const t = text.trim();
-    if (!t || chatM.isPending) return;
-    setMessages((prev) => [...prev, { role: 'user', content: t }]);
+    const trimmed = text.trim();
+    if (!trimmed || chatM.isPending) return;
+    setSessionMessages((prev) => [...prev, { role: 'user', content: trimmed }]);
     setInput('');
-    chatM.mutate(t);
+    chatM.mutate(trimmed);
   };
 
   return (

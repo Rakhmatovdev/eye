@@ -158,9 +158,10 @@ export default function MapPage() {
     return result;
   }, [detectionSrc]);
 
+  const [defaultNow] = useState(() => Date.now());
   const allTimestamps = tracks.flatMap((track) => track.positions.map((position) => position.timestamp));
-  const minTime = allTimestamps.length ? Math.min(...allTimestamps) : Date.now() - 3_600_000;
-  const maxTime = allTimestamps.length ? Math.max(...allTimestamps) : Date.now();
+  const minTime = allTimestamps.length ? Math.min(...allTimestamps) : defaultNow - 3_600_000;
+  const maxTime = allTimestamps.length ? Math.max(...allTimestamps) : defaultNow;
   const replayClock = useReplayClock(minTime, maxTime);
   const activeTrackCount = tracks.filter((track) =>
     track.positions.some((position) => position.timestamp <= replayClock.currentTime)

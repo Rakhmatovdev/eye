@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -105,17 +105,19 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   // See useHasMounted.ts: `user` is seeded synchronously from localStorage on
   // the client, so gating on mount avoids a server/client hydration mismatch.
   const hasMounted = useHasMounted();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [navDrawer, setNavDrawer] = useState<{ open: boolean; path: string }>({ open: false, path: pathname });
+  const mobileNavOpen = navDrawer.open && navDrawer.path === pathname;
+  const setMobileNavOpen = useCallback((open: boolean) => setNavDrawer({ open, path: pathname }), [pathname]);
   const activeCaseId = useWorkspaceStore(state => state.activeCaseId);
   const sidebarRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
 
-  const closeNavigation = () => {
+  const closeNavigation = useCallback(() => {
     if (contentRef.current) contentRef.current.inert = false;
-    setMobileNavOpen(false);
+    setNavDrawer({ open: false, path: pathname });
     menuRef.current?.focus();
-  };
+  }, [pathname]);
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1024px)');
@@ -127,7 +129,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
     sync();
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, [mobileNavOpen]);
+  }, [mobileNavOpen, setMobileNavOpen]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -144,11 +146,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [mobileNavOpen]);
-
-  useEffect(() => {
-    setMobileNavOpen(false);
-  }, [pathname]);
+  }, [mobileNavOpen, closeNavigation]);
 
   const handleLogout = async () => {
     // Must hit the backend, not just clear local state: the session cookies
