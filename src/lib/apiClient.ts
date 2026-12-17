@@ -60,7 +60,7 @@ function forceLogout() {
   useAuthStore.getState().logout();
   const publicPages = ['/login', '/forgot-password', '/reset-password'];
   if (typeof window !== 'undefined' && !publicPages.includes(window.location.pathname.replace(/\/$/, ''))) {
-    window.location.href = '/login';
+    window.location.replace('/login');
   }
 }
 

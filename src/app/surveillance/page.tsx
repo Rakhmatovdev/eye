@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import Image from 'next/image';
 import DataBoundary from '../../components/common/DataBoundary';
 import WorkspaceLayout from '../../components/layout/WorkspaceLayout';
 import { sensorsApi, type Sensor, type Detection, type PlateRecognitionResult } from '../../lib/api';
@@ -489,10 +490,13 @@ function LiveFeed({ sensor }: { sensor: Sensor }) {
   return (
     <div className="relative bg-black border border-[color-mix(in_srgb,var(--chrome-border-800)_70%,transparent)] rounded-2xl overflow-hidden aspect-video">
       {/* Real live snapshot frame from backend or fallback */}
-      <img
+      <Image
         src={snapshotSrc}
         alt={sensor.name}
-        className="absolute inset-0 w-full h-full object-cover opacity-90"
+        fill
+        unoptimized
+        sizes="(max-width: 768px) 100vw, 50vw"
+        className="object-cover opacity-90"
         onError={(e) => {
           // Fallback if snapshot image endpoint has connection delay
           (e.target as HTMLElement).style.display = 'none';

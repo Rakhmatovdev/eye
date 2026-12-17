@@ -174,9 +174,7 @@ function InteractiveWarRoom({ caseId, canWrite }: { caseId: string; canWrite: bo
   const user = useAuthStore((s) => s.user);
   const canvasRef = useRef<HTMLDivElement | null>(null);
 
-  const [pins, setPins] = useState<WarRoomPin[]>([]);
-  const [strings, setStrings] = useState<WarRoomString[]>([]);
-  const [boardVersion, setBoardVersion] = useState<number>(1);
+  const [draftBoard, setDraftBoard] = useState<{ pins: WarRoomPin[]; strings: WarRoomString[] } | null>(null);
   const [dirty, setDirty] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
@@ -196,6 +194,10 @@ function InteractiveWarRoom({ caseId, canWrite }: { caseId: string; canWrite: bo
     queryFn: () => workspaceApi.getWarRoomBoard(caseId),
   });
 
+  const pins = draftBoard?.pins ?? boardQuery.data?.pins ?? [];
+  const strings = draftBoard?.strings ?? boardQuery.data?.strings ?? [];
+  const boardVersion = boardQuery.data?.version || 1;
+
   const caseEntitiesQuery = useQuery({
     queryKey: ['case-entities', caseId],
     queryFn: () => casesApi.entities(caseId),
@@ -206,14 +208,6 @@ function InteractiveWarRoom({ caseId, canWrite }: { caseId: string; canWrite: bo
     queryFn: () => workspaceApi.getWarRoomPresence(caseId),
     refetchInterval: 10000,
   });
-
-  useEffect(() => {
-    if (boardQuery.data && !dirty) {
-      setPins(boardQuery.data.pins || []);
-      setStrings(boardQuery.data.strings || []);
-      setBoardVersion(boardQuery.data.version || 1);
-    }
-  }, [boardQuery.data, dirty]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -233,15 +227,15 @@ function InteractiveWarRoom({ caseId, canWrite }: { caseId: string; canWrite: bo
     onSuccess: (saved) => {
       setDirty(false);
       setError('');
-      if (saved?.version) setBoardVersion(saved.version);
+      if (saved) qc.setQueryData(['warroom-board', caseId], saved);
+      setDraftBoard(null);
       qc.invalidateQueries({ queryKey: ['warroom-board', caseId] });
     },
     onError: (e) => setError(apiErrorMessage(e, 'Doskani saqlashda xatolik')),
   });
 
   const persistBoard = (nextPins: WarRoomPin[], nextStrings: WarRoomString[]) => {
-    setPins(nextPins);
-    setStrings(nextStrings);
+    setDraftBoard({ pins: nextPins, strings: nextStrings });
     if (!canWrite) return;
     saveMutation.mutate({
       case_id: caseId,
@@ -299,9 +293,10 @@ function InteractiveWarRoom({ caseId, canWrite }: { caseId: string; canWrite: bo
     const xPct = Math.min(92, Math.max(8, ((e.clientX - rect.left) / rect.width) * 100));
     const yPct = Math.min(88, Math.max(12, ((e.clientY - rect.top) / rect.height) * 100));
     setDirty(true);
-    setPins((prev) =>
-      prev.map((p) => (p.id === draggingId ? { ...p, pos_x: Math.round(xPct * 10) / 10, pos_y: Math.round(yPct * 10) / 10 } : p))
-    );
+    setDraftBoard({
+      pins: pins.map((p) => (p.id === draggingId ? { ...p, pos_x: Math.round(xPct * 10) / 10, pos_y: Math.round(yPct * 10) / 10 } : p)),
+      strings,
+    });
   };
 
   const handleCanvasPointerUp = () => {

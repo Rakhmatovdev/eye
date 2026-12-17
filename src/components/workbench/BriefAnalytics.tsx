@@ -46,9 +46,8 @@ function BriefUpload({caseId,onCreated}:{caseId:string;onCreated:(p:AnalyticsBri
 
 function BriefContent({caseId,plan,canWrite,editing,onEdit,onSaved,onReload}:{caseId:string;plan:AnalyticsBrief;canWrite:boolean;editing:boolean;onEdit:(v:boolean)=>void;onSaved:(v:AnalyticsBrief)=>void;onReload:()=>void}) {
  const copy=useBriefCopy(),user=useAuthStore(s=>s.user);const [rows,setRows]=useState(plan.requirements),[running,setRunning]=useState(true),[points,setPoints]=useState<BriefPoint[]>([]),[error,setError]=useState(''),[clock,setClock]=useState(()=>Date.now());
- const live=useQuery({queryKey:['brief-live',caseId,plan.id,plan.revision,user?.id],queryFn:({signal})=>briefApi.live(caseId,plan.id,signal),enabled:plan.published&&!editing,refetchInterval:running?5000:false,refetchIntervalInBackground:false,retry:false});
+ const live=useQuery({queryKey:['brief-live',caseId,plan.id,plan.revision,user?.id],queryFn:async({signal})=>{const res=await briefApi.live(caseId,plan.id,signal);if(res.revision===plan.revision)setPoints(p=>addBriefPoint(p,res));return res;},enabled:plan.published&&!editing,refetchInterval:running?5000:false,refetchIntervalInBackground:false,retry:false});
  useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[]);
- useEffect(()=>{if(live.data&&!live.isError&&live.data.revision===plan.revision)setPoints(p=>addBriefPoint(p,live.data!));},[live.data,live.isError,plan.revision]);
  const growthCopy=useGrowthCopy();const sources=useQuery({queryKey:['analytics-sources',caseId,user?.id],queryFn:()=>growthApi.sources(caseId)});
  const save=useMutation({mutationFn:(published:boolean)=>briefApi.update(caseId,plan,published,rows),onSuccess:p=>{setError('');onSaved(p);},onError:e=>setError(apiErrorMessage(e,copy.error))});
  const patch=(id:string,value:Partial<BriefRequirement>)=>setRows(prev=>prev.map(r=>r.id===id?{...r,...value}:r));
