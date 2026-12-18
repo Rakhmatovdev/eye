@@ -1,12 +1,5 @@
-export interface TimelineEvent {
-  id: string;
-  timestamp: string;
-  entity_id: string;
-  title: string;
-  description: string;
-  type: string;
-  location?: string;
-}
+import type { TimelineEvent } from '../types/event';
+export type { TimelineEvent };
 
 export const mockEvents: TimelineEvent[] = [
   { id: 'ev-001', timestamp: '2024-06-01T08:00:00Z', entity_id: 'ent-001', title: 'Departed Tashkent Airport', description: 'Crossed border flight flight UZ-204 to Almaty', type: 'travel', location: 'Tashkent, UZ' },

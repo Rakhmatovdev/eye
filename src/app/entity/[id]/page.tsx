@@ -12,7 +12,7 @@ import { entitiesApi, sensorsApi, timelineApi, watchlistApi, reportsApi, attachm
 import { apiErrorMessage } from '../../../lib/apiClient';
 import { useT, type TKey } from '../../../lib/i18n';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
-import { type Entity, type EntityType, type ClassificationLevel } from '../../../data/mockEntities';
+import { type Entity, type EntityType, type ClassificationLevel } from '../../../types/entity';
 import {
   ArrowLeft, ShieldAlert, MapPin, ScanFace, Clock, Share2, Cctv, AlertCircle, Gauge,
   Pencil, Trash2, Plus, X, Bookmark, BookmarkCheck, FileText, Paperclip, Sparkles,

@@ -11,7 +11,7 @@ import { casesApi, reportsApi } from '../../lib/api';
 import { apiErrorMessage } from '../../lib/apiClient';
 import { triggerDownload } from '../../lib/download';
 import { useT, type TKey } from '../../lib/i18n';
-import { type Case } from '../../data/mockCases';
+import { type Case } from '../../types/case';
 import { FolderLock, Share2, User, Boxes, AlertCircle, Trash2, FileText, Download, Paperclip, ClipboardList } from 'lucide-react';
 
 const PRIORITY_STYLE: Record<string, string> = {

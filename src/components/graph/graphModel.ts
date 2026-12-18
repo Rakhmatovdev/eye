@@ -1,5 +1,5 @@
-import type {Entity} from '../../data/mockEntities';
-import type {Relationship} from '../../data/mockRelationships';
+import type {Entity} from '../../types/entity';
+import type {Relationship} from '../../types/relationship';
 export interface GraphData {nodes:Entity[];edges:Relationship[];total_nodes?:number;truncated?:boolean}
 export type GraphLayout='cose'|'concentric'|'breadthfirst'|'circle'|'grid';
 export interface GraphSettings {layout:GraphLayout;labels:boolean;edgeLabels:boolean;animations:boolean;minConfidence:number;includeUnrated:boolean;focus:boolean;focusNode?:string;pinned:string[];hidden:string[];asOf?:string;includeUndated?:boolean}

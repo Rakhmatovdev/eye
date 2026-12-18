@@ -1,8 +1,8 @@
 import apiClient, { unwrap, type Envelope } from './apiClient';
-import type { Entity, EntityType, ClassificationLevel } from '../data/mockEntities';
-import type { Relationship } from '../data/mockRelationships';
-import type { TimelineEvent } from '../data/mockEvents';
-import type { Case } from '../data/mockCases';
+import type { Entity, EntityType, ClassificationLevel } from '../types/entity';
+import type { Relationship } from '../types/relationship';
+import type { TimelineEvent } from '../types/event';
+import type { Case } from '../types/case';
 import type { AuthUser } from '../store/authStore';
 import type { ResolutionCandidate } from './workspaceApi';
 

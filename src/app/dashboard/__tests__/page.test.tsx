@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Dashboard from '../page';
 import { alertsApi, casesApi, projectsApi, patternsApi } from '../../../lib/api';
 import { useWorkspaceStore } from '../../../store/workspaceStore';
-import type { Case } from '../../../data/mockCases';
+import type { Case } from '../../../types/case';
 
 jest.mock('../../../lib/api', () => ({
   casesApi: { list: jest.fn() }, projectsApi: { list: jest.fn() },

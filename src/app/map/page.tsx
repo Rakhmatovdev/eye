@@ -23,7 +23,7 @@ import {
 import DataBoundary from '../../components/common/DataBoundary';
 import WorkspaceLayout from '../../components/layout/WorkspaceLayout';
 import ReplayControls from '../../components/map/ReplayControls';
-import { type Entity } from '../../data/mockEntities';
+import { type Entity } from '../../types/entity';
 import { entitiesApi, sensorsApi } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { useLiveFeed } from '../../lib/useLiveFeed';

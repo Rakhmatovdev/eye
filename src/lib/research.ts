@@ -1,6 +1,6 @@
 import client, { unwrap, type Envelope } from './apiClient';
 import type { WorkItem } from './api';
-import type { Entity } from '../data/mockEntities';
+import type { Entity } from '../types/entity';
 
 export interface BoardCard { id: string; kind: 'note'|'entity'|'evidence'; ref_id: string; note: string; x: number; y: number }
 export interface BoardLink { from: string; to: string; label: string }

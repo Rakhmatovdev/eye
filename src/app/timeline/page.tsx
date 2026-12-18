@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import DataBoundary from '../../components/common/DataBoundary';
 import WorkspaceLayout from '../../components/layout/WorkspaceLayout';
-import { type TimelineEvent } from '../../data/mockEvents';
+import { type TimelineEvent } from '../../types/event';
 import { timelineApi } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 import { Clock, MapPin, Filter, AlertCircle, Plane, DollarSign, Radio, Users, Milestone, Package, FileText } from 'lucide-react';

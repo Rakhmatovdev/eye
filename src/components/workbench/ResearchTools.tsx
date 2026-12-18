@@ -5,7 +5,7 @@ import { casesApi } from '../../lib/api';
 import { apiErrorMessage } from '../../lib/apiClient';
 import { workspaceApi, type CaseWorkspace, type Evidence } from '../../lib/workspaceApi';
 import { researchApi, type Research, type BoardCard, type Hypothesis } from '../../lib/research';
-import type { Entity } from '../../data/mockEntities';
+import type { Entity } from '../../types/entity';
 import { useAuthStore } from '../../store/authStore';
 import { useT } from '../../lib/i18n';
 import OpenQuestions from './OpenQuestions';
